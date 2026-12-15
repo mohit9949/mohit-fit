@@ -1,17 +1,19 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
-  <meta name="theme-color" content="#071426">
-  <meta name="description" content="Mohit's Fit: your personal fitness, food and progress companion.">
+  <meta name="theme-color" content="#f4f6f1">
+  <meta name="description" content="Mohit's Fit: a calm, practical companion for food, training and progress.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mohit's Fit">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
   <link rel="apple-touch-icon" href="./icon-512.png">
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#090d16" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Mohit's Fit — Personal Fitness Companion</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -120,7 +122,81 @@
     .safe-bottom {
       padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
     }
-  </style>
+  
+/* Mohit's Fit: quiet, editorial visual system */
+:root {
+  color-scheme: light;
+  --mf-bg: #f4f6f1;
+  --mf-card: #ffffff;
+  --mf-card-soft: #f8faf7;
+  --mf-ink: #18251e;
+  --mf-muted: #69766e;
+  --mf-line: #e4eae3;
+  --mf-green: #236b4a;
+  --mf-green-soft: #e4f1e8;
+  --mf-shadow: 0 8px 28px rgba(24, 37, 30, .055);
+}
+html, body { background: var(--mf-bg) !important; color: var(--mf-ink) !important; }
+body {
+  max-width: 520px !important; border-color: transparent !important;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif !important;
+  letter-spacing: -.01em;
+}
+header {
+  background: rgba(248,250,247,.94) !important; border-color: var(--mf-line) !important;
+  box-shadow: 0 1px 0 rgba(24,37,30,.025);
+  padding-top: 11px !important; padding-bottom: 11px !important;
+}
+main { background: var(--mf-bg) !important; padding-top: 18px !important; }
+nav {
+  background: rgba(255,255,255,.96) !important; border-color: var(--mf-line) !important;
+  box-shadow: 0 -8px 28px rgba(24,37,30,.045);
+}
+.bg-surface-950 { background-color: var(--mf-bg) !important; }
+.bg-surface-900 { background-color: var(--mf-card) !important; }
+.bg-surface-850 { background-color: var(--mf-card-soft) !important; }
+.bg-surface-800 { background-color: #edf1ec !important; }
+.border-surface-800, .border-surface-800\/70, .border-surface-800\/80 { border-color: var(--mf-line) !important; }
+.border-surface-700, .border-surface-700\/70 { border-color: #dce5dc !important; }
+.text-white { color: var(--mf-ink) !important; }
+.text-slate-200 { color: #34443a !important; }
+.text-slate-300 { color: #536259 !important; }
+.text-slate-400 { color: var(--mf-muted) !important; }
+.text-slate-500 { color: #849087 !important; }
+.text-surface-950 { color: #fff !important; }
+.bg-emerald-500 { background-color: var(--mf-green) !important; }
+.hover\:bg-emerald-400:hover { background-color: #2e805a !important; }
+.text-emerald-400, .text-emerald-300 { color: var(--mf-green) !important; }
+.bg-emerald-500\/10, .bg-emerald-500\/15, .bg-emerald-500\/20 { background-color: var(--mf-green-soft) !important; }
+.border-emerald-500\/25, .border-emerald-500\/30, .border-emerald-500\/40 { border-color: #c7dfce !important; }
+.bg-gradient-to-br { background-image: none !important; background-color: var(--mf-card) !important; }
+.bg-gradient-to-r { background-image: linear-gradient(100deg, #236b4a, #32845b) !important; }
+.shadow-xl, .shadow-lg, .shadow-2xl { box-shadow: var(--mf-shadow) !important; }
+.rounded-3xl { border-radius: 22px !important; }
+.rounded-2xl { border-radius: 16px !important; }
+.rounded-xl { border-radius: 12px !important; }
+input, textarea, select {
+  background-color: #f8faf7 !important; color: var(--mf-ink) !important; border-color: #dfe7df !important;
+}
+input::placeholder, textarea::placeholder { color: #98a39b !important; }
+button { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 3px solid rgba(35,107,74,.25) !important; outline-offset: 2px;
+}
+.nav-btn { border-radius: 14px !important; }
+.nav-btn.text-emerald-400 { background: var(--mf-green-soft) !important; }
+#mascot-avatar-wrap { background: #f2f6f1 !important; border-color: var(--mf-line) !important; }
+.mascot-breathe { animation: none !important; }
+#exercise-modal > div, #custom-food-modal > div {
+  background: #fff !important; border-color: var(--mf-line) !important;
+}
+@media (max-width: 390px) {
+  header { padding-left: 12px !important; padding-right: 12px !important; }
+  main { padding-left: 12px !important; padding-right: 12px !important; }
+  .rounded-3xl { border-radius: 19px !important; }
+}
+
+</style>
 </head>
 <body class="min-h-screen flex flex-col max-w-lg mx-auto bg-surface-950 border-x border-surface-800/50 shadow-2xl">
 
@@ -128,7 +204,7 @@
   <header class="sticky top-0 z-30 bg-surface-950/90 backdrop-blur-xl border-b border-surface-800/70 px-4 py-3 flex items-center justify-between">
     <div class="flex items-center gap-3">
       <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center font-extrabold text-surface-950 text-sm shadow-md shadow-emerald-500/20">
-        KF
+        MF
       </div>
       <div>
         <div class="flex items-center gap-1.5">
@@ -153,6 +229,14 @@
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
       </button>
     </div>
+  
+      <button id="pwa-install-btn" onclick="installMohitsFit()" aria-label="Install Mohit's Fit" title="Install app"
+        class="w-9 h-9 shrink-0 rounded-xl bg-surface-900 border border-surface-800 flex items-center justify-center text-emerald-400">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 17v3h14v-3"/>
+        </svg>
+      </button>
+
   </header>
 
   <!-- TOAST NOTIFICATION -->
@@ -2538,6 +2622,46 @@
   </script>
 
 <script>
+let mohitsFitInstallPrompt = null;
+const mohitsFitIsStandalone = () =>
+  window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  mohitsFitInstallPrompt = event;
+  const button = document.getElementById("pwa-install-btn");
+  if (button && !mohitsFitIsStandalone()) button.style.display = "flex";
+});
+window.addEventListener("appinstalled", () => {
+  mohitsFitInstallPrompt = null;
+  const button = document.getElementById("pwa-install-btn");
+  if (button) button.style.display = "none";
+  if (typeof showToast === "function") showToast("Mohit's Fit is installed.", "green");
+});
+async function installMohitsFit() {
+  if (mohitsFitIsStandalone()) {
+    if (typeof showToast === "function") showToast("Mohit's Fit is already installed.", "green");
+    return;
+  }
+  if (mohitsFitInstallPrompt) {
+    mohitsFitInstallPrompt.prompt();
+    const choice = await mohitsFitInstallPrompt.userChoice;
+    mohitsFitInstallPrompt = null;
+    if (typeof showToast === "function") {
+      showToast(choice && choice.outcome === "accepted" ? "Installing Mohit's Fit…" : "Install was cancelled.", "green");
+    }
+    return;
+  }
+  const message = /Android/i.test(navigator.userAgent)
+    ? "Chrome has not offered installation yet. Open this page directly in Chrome, refresh it, use the app for 30 seconds, then check Chrome menu → Install app. If it still says unsupported, we need to inspect the live manifest."
+    : "Use your browser's Add to Home Screen or Install option to add Mohit's Fit.";
+  if (typeof showToast === "function") showToast(message, "amber");
+  else alert(message);
+}
+if (mohitsFitIsStandalone()) {
+  const button = document.getElementById("pwa-install-btn");
+  if (button) button.style.display = "none";
+}
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch((error) => {
