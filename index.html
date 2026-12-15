@@ -1652,7 +1652,7 @@ or: 2 phulka, 1 katori chicken curry" rows="2"></textarea>
           break;
         }
       }
-      return Math.max(1, streak);
+      return streak;
     }
 
     // ==================== 5. DAILY COACH ENGINE ====================
@@ -1881,11 +1881,12 @@ or: 2 phulka, 1 katori chicken curry" rows="2"></textarea>
         } else {
           const fallbackKcal = Math.round(250 * qty * unitFactor * portionMultiplier * oilMultiplier);
           results.push({
-            label: `${seg.charAt(0).toUpperCase() + seg.slice(1)} (Est. portion)`,
+            label: `${seg.charAt(0).toUpperCase() + seg.slice(1)} (rough estimate)`,
             kcal: fallbackKcal,
             p: Math.round(8 * qty * unitFactor),
             c: Math.round(32 * qty * unitFactor),
-            f: Math.round(9 * qty * unitFactor * oilMultiplier)
+            f: Math.round(9 * qty * unitFactor * oilMultiplier),
+            estimated: true
           });
         }
       });
@@ -1910,10 +1911,11 @@ or: 2 phulka, 1 katori chicken curry" rows="2"></textarea>
       const totalKcal = items.reduce((s, i) => s + i.kcal, 0);
       const totalP = Math.round(items.reduce((s, i) => s + i.p, 0));
 
-      document.getElementById('preview-totals').textContent = `${totalKcal} kcal • ${totalP}g P`;
+      const hasEstimates = items.some(i => i.estimated);
+      document.getElementById('preview-totals').textContent = `${totalKcal} kcal • ${totalP}g P${hasEstimates ? ' • includes rough estimates' : ''}`;
       document.getElementById('preview-items-list').innerHTML = items.map(i => `
-        <div class="flex justify-between items-center py-1 border-b border-surface-800/60 last:border-0">
-          <span class="truncate pr-2">${i.label}</span>
+        <div class="flex justify-between items-center py-1 border-b border-surface-800/60 last:border-0 gap-2">
+          <span class="truncate pr-2">${i.label}${i.estimated ? ' · estimate' : ''}</span>
           <span class="shrink-0 font-semibold text-slate-200">${i.kcal} kcal (${i.p}g P)</span>
         </div>
       `).join('');
@@ -1932,6 +1934,11 @@ or: 2 phulka, 1 katori chicken curry" rows="2"></textarea>
         return;
       }
 
+      const estimatedItems = items.filter(item => item.estimated);
+      if (estimatedItems.length && !confirm(
+        `I couldn't match ${estimatedItems.length} item(s) to the food database. Their nutrition is a rough placeholder estimate. Log anyway?`
+      )) return;
+
       const day = getDayData();
       items.forEach(item => {
         day.foods.push({
@@ -1941,7 +1948,8 @@ or: 2 phulka, 1 katori chicken curry" rows="2"></textarea>
           kcal: item.kcal,
           p: item.p,
           c: item.c,
-          f: item.f
+          f: item.f,
+          estimated: Boolean(item.estimated)
         });
       });
 
@@ -2220,7 +2228,7 @@ or: 2 phulka, 1 katori chicken curry" rows="2"></textarea>
           name: `${ex.name} (${workoutEnv.toUpperCase()})`,
           kcal
         });
-        showToast(`Logged ${ex.name} (+${kcal} kcal)!`, 'emerald');
+        showToast(`Logged ${ex.name} (about ${kcal} kcal estimated).`, 'emerald');
       }
       saveState();
       renderAll();
@@ -2267,7 +2275,7 @@ or: 2 phulka, 1 katori chicken curry" rows="2"></textarea>
       });
       saveState();
       renderAll();
-      showToast(`Logged ${name}: +${kcal} kcal burn!`, 'emerald');
+      showToast(`Logged ${name}: about ${kcal} kcal estimated burn.`, 'emerald');
     }
 
     function deleteWorkoutItem(id) {
@@ -2333,7 +2341,7 @@ or: 2 phulka, 1 katori chicken curry" rows="2"></textarea>
         return;
       }
       const todayKey = getDateKey(selectedDateOffset);
-      state.profile.currWeight = val;
+      if (selectedDateOffset === 0) state.profile.currWeight = val;
       const existingIdx = state.weightHistory.findIndex(w => w.date === todayKey);
       if (existingIdx > -1) {
         state.weightHistory[existingIdx].weight = val;
@@ -2344,22 +2352,35 @@ or: 2 phulka, 1 katori chicken curry" rows="2"></textarea>
       document.getElementById('weigh-in-input').value = '';
       saveState();
       renderAll();
-      showToast(`Weight updated to ${val} kg! Targets synced.`, 'emerald');
+      showToast(selectedDateOffset === 0 ? `Weight updated to ${val} kg. Targets refreshed.` : `Weigh-in saved for ${todayKey}.`, 'emerald');
     }
 
     function saveProfileSettings() {
-      state.profile.height = Number(document.getElementById('prof-height').value) || 175;
-      state.profile.age = Number(document.getElementById('prof-age').value) || 31;
-      state.profile.sex = document.getElementById('prof-sex').value;
-      state.profile.startWeight = parseFloat(document.getElementById('prof-start-weight').value) || 96;
-      state.profile.currWeight = parseFloat(document.getElementById('prof-curr-weight').value) || 96;
-      state.profile.goalWeight = parseFloat(document.getElementById('prof-goal-weight').value) || 72.5;
-      state.profile.activity = parseFloat(document.getElementById('prof-activity').value) || 1.2;
-      state.profile.pace = Number(document.getElementById('prof-pace').value);
+      const height = Number(document.getElementById('prof-height').value);
+      const age = Number(document.getElementById('prof-age').value);
+      const sex = document.getElementById('prof-sex').value;
+      const startWeight = Number(document.getElementById('prof-start-weight').value);
+      const currWeight = Number(document.getElementById('prof-curr-weight').value);
+      const goalWeight = Number(document.getElementById('prof-goal-weight').value);
+      const activity = Number(document.getElementById('prof-activity').value);
+      const pace = Number(document.getElementById('prof-pace').value);
 
+      if (!Number.isFinite(height) || height < 120 || height > 230 ||
+          !Number.isInteger(age) || age < 18 || age > 100 ||
+          !['male', 'female'].includes(sex) ||
+          !Number.isFinite(startWeight) || startWeight < 30 || startWeight > 250 ||
+          !Number.isFinite(currWeight) || currWeight < 30 || currWeight > 250 ||
+          !Number.isFinite(goalWeight) || goalWeight < 30 || goalWeight > 250 ||
+          ![1.2, 1.375, 1.55, 1.725, 1.9].includes(activity) ||
+          !Number.isFinite(pace) || pace < -1000 || pace > 500) {
+        showToast('Check your details. Use valid height, age, weight and activity values.', 'amber');
+        return;
+      }
+
+      state.profile = { ...state.profile, height, age, sex, startWeight, currWeight, goalWeight, activity, pace };
       saveState();
       renderAll();
-      showToast('Profile saved & calorie targets updated!', 'emerald');
+      showToast('Profile saved. Calorie estimates updated.', 'emerald');
     }
 
     function exportBackup() {
@@ -2374,24 +2395,59 @@ or: 2 phulka, 1 katori chicken curry" rows="2"></textarea>
     }
 
     function importBackup(event) {
-      const file = event.target.files[0];
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
           const imported = JSON.parse(e.target.result);
-          if (imported && imported.profile) {
-            state = imported;
-            saveState();
-            renderAll();
-            showToast('Backup restored successfully!', 'emerald');
-          } else {
-            showToast('Invalid backup file format.', 'amber');
+          const validProfile = imported && imported.profile &&
+            Number.isFinite(Number(imported.profile.height)) &&
+            Number.isFinite(Number(imported.profile.age)) &&
+            Number.isFinite(Number(imported.profile.currWeight)) &&
+            Number.isFinite(Number(imported.profile.goalWeight));
+          const validCollections = imported &&
+            imported.days && typeof imported.days === 'object' && !Array.isArray(imported.days) &&
+            Array.isArray(imported.weightHistory) &&
+            Array.isArray(imported.customFoods) &&
+            Array.isArray(imported.customStaples) &&
+            imported.exerciseNotes && typeof imported.exerciseNotes === 'object';
+
+          if (!validProfile || !validCollections) {
+            showToast('This backup is incomplete or invalid. Your current data was kept.', 'amber');
+            return;
           }
+
+          const merged = {
+            ...DEFAULT_STATE,
+            ...imported,
+            profile: { ...DEFAULT_STATE.profile, ...imported.profile },
+            days: imported.days,
+            weightHistory: imported.weightHistory,
+            customFoods: imported.customFoods,
+            customStaples: imported.customStaples,
+            exerciseNotes: imported.exerciseNotes
+          };
+          if (!['male', 'female'].includes(merged.profile.sex) ||
+              merged.profile.height < 120 || merged.profile.height > 230 ||
+              merged.profile.age < 18 || merged.profile.age > 100 ||
+              merged.profile.currWeight < 30 || merged.profile.currWeight > 250 ||
+              merged.profile.goalWeight < 30 || merged.profile.goalWeight > 250) {
+            showToast('Backup profile values are outside valid ranges. Current data was kept.', 'amber');
+            return;
+          }
+
+          state = merged;
+          saveState();
+          renderAll();
+          showToast('Backup restored successfully.', 'emerald');
         } catch (err) {
-          showToast('Could not read JSON file.', 'amber');
+          showToast('Could not read this backup. Your current data was kept.', 'amber');
+        } finally {
+          event.target.value = '';
         }
       };
+      reader.onerror = () => showToast('Could not read the selected file.', 'amber');
       reader.readAsText(file);
     }
 
@@ -2554,7 +2610,7 @@ or: 2 phulka, 1 katori chicken curry" rows="2"></textarea>
                 <div class="flex items-center justify-between p-3 rounded-2xl bg-surface-950 border border-surface-800">
                   <div class="min-w-0 pr-2">
                     <div class="text-xs font-bold text-white truncate">${f.name}</div>
-                    <div class="text-[11px] text-slate-400 mt-0.5">${f.kcal} kcal • ${f.p}g P • ${f.c}g C • ${f.f}g F</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">${f.kcal} kcal • ${f.p}g P • ${f.c}g C • ${f.f}g F${f.estimated ? ' • rough estimate' : ''}</div>
                   </div>
                   <button onclick="deleteFoodItem('${f.id}')" aria-label="Remove item" class="w-8 h-8 rounded-xl text-slate-500 hover:text-rose-400 hover:bg-surface-900 flex items-center justify-center shrink-0">
                     ✕
@@ -2576,7 +2632,7 @@ or: 2 phulka, 1 katori chicken curry" rows="2"></textarea>
 
       document.getElementById('workout-split-title').textContent = `${splitObj.title} (${workoutEnv === 'gym' ? 'Gym' : 'Home'})`;
       const estTotalBurn = exercises.reduce((s, e) => s + scaleWorkoutKcal(e.kcal), 0);
-      document.getElementById('workout-split-subtitle').textContent = `Est. Burn: ~${estTotalBurn} kcal • Tap card for Muscle Map`;
+      document.getElementById('workout-split-subtitle').textContent = `Estimated burn: ~${estTotalBurn} kcal • Tap for muscle map`;
 
       // Dynamic cardio kcal labels scaled to user weight
       document.getElementById('cardio-walk-kcal').textContent = `~${Math.round(4.3 * state.profile.currWeight * (20 / 60))} kcal`;
@@ -2594,7 +2650,7 @@ or: 2 phulka, 1 katori chicken curry" rows="2"></textarea>
             <div onclick="openExerciseModal('${ex.id}')" class="flex-1 min-w-0 cursor-pointer">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/25">${muscleNames}</span>
-                <span class="text-[11px] text-amber-400 font-semibold">+${kcal} kcal</span>
+                <span class="text-[11px] text-amber-400 font-semibold">~${kcal} kcal est.</span>
                 ${savedNote ? `<span class="text-[11px] text-cyan-300 font-medium">• ${savedNote}</span>` : ''}
               </div>
               <h4 class="text-sm font-bold text-white mt-1.5 truncate">${ex.name}</h4>
@@ -2619,7 +2675,7 @@ or: 2 phulka, 1 katori chicken curry" rows="2"></textarea>
           <div class="flex items-center justify-between p-3 rounded-2xl bg-surface-950 border border-surface-800">
             <div>
               <div class="text-xs font-bold text-white">${w.name}</div>
-              <div class="text-[11px] text-amber-400 mt-0.5">+${w.kcal} kcal active burn</div>
+              <div class="text-[11px] text-amber-400 mt-0.5">~${w.kcal} kcal estimated burn</div>
             </div>
             <button onclick="deleteWorkoutItem('${w.id}')" class="w-8 h-8 rounded-xl text-slate-500 hover:text-rose-400 flex items-center justify-center">✕</button>
           </div>
